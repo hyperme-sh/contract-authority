@@ -51,6 +51,15 @@ batch. Main publishes the qualified container to
 `ghcr.io/hyperme-sh/hypermesh-contract-authority/runtime:test`; TEST follows that
 moving channel independently of peer releases.
 
+The main publishing workflow attests the image it pushes. Verify the image the
+channel currently selects before giving it a database migration credential:
+
+```sh
+gh attestation verify oci://ghcr.io/hyperme-sh/hypermesh-contract-authority/runtime:test \
+  --repo hyperme-sh/contract-authority \
+  --signer-workflow hyperme-sh/contract-authority/.github/workflows/ci.yml
+```
+
 For TEST cutover, stop new fulfillment on the old owner and wait until all
 one-hour original contracts have expired before starting on an empty PostgreSQL
 database. Preserve the old store for rollback investigation. If any unexpired
