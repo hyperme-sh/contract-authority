@@ -26,6 +26,7 @@ jobs:
       actions: read
       contents: read
       attestations: write
+      packages: read
       id-token: write
     env:
       GH_TOKEN: ${{ github.token }}
@@ -55,7 +56,15 @@ jobs:
             jq -er '[.[].jobs[] | select(.conclusion == "success" and (.name | test("^Qualified OCI sha256:[a-f0-9]{64}$")))
               | .name | sub("^Qualified OCI "; "")] | select(length == 1) | .[0]')
           work="$RUNNER_TEMP/acr-release-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
-          mkdir -m 700 -- "$work"
+          mkdir -m 700 -- "$work" "$work/docker"
+          export DOCKER_CONFIG="$work/docker"
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          gh attestation verify "oci://ghcr.io/hyperme-sh/hypermesh-contract-authority/runtime@$digest" \
+            --repo "$GITHUB_REPOSITORY" --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/ci.yml" \
+            --source-digest "$revision" --source-ref refs/heads/main --bundle-from-oci --format json |
+            jq -e --arg run "https://github.com/$GITHUB_REPOSITORY/actions/runs/$TEST_RUN/attempts/$attempt" '
+              any(.[]; .verificationResult.statement.predicate.runDetails.metadata.invocationId == $run)
+            ' >/dev/null
           path="$work/runtime-release-manifest.json"
           jq -cn --arg repository "$GITHUB_REPOSITORY" --arg image "ghcr.io/hyperme-sh/hypermesh-contract-authority/runtime" \
             --arg source_sha "$revision" --arg version "$VERSION_TAG" --arg digest "$digest" \

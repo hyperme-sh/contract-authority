@@ -76,8 +76,10 @@ docker() {
         revision = 'a' * 40
         digest = 'sha256:' + 'b' * 64
         mock = r'''
+docker() { [[ "$1 $2" == "login ghcr.io" ]]; }
 gh() {
   case "$*" in
+    'attestation verify '*) printf '%s\n' "$OCI_ATTESTATION" ;;
     *'/git/ref/tags/'*) printf 'refs/tags/%s\n' "$VERSION_TAG" ;;
     *'/actions/workflows/release-admission.yml/runs'*)
       printf '%s\n' "$RELEASE_ADMISSION" ;;
@@ -110,6 +112,11 @@ gh() {
                     ['bash', '-euo', 'pipefail', '-c', mock + script],
                     env={'VERSION_TAG': 'v1.2.3', 'TEST_RUN': '17',
                          'GITHUB_REPOSITORY': 'fixture/owner', 'GITHUB_RUN_ID': '20', 'GITHUB_RUN_ATTEMPT': '1',
+                         'GH_TOKEN': 'fixture', 'GITHUB_ACTOR': 'fixture',
+                         'OCI_ATTESTATION': json.dumps([{'verificationResult': {'statement': {'predicate': {
+                             'runDetails': {'metadata': {'invocationId':
+                                 'https://github.com/fixture/owner/actions/runs/17/attempts/1'}},
+                         }}}}]),
                          'RUNNER_TEMP': temp, 'GITHUB_OUTPUT': str(out), 'FIXTURE_SHA': revision,
                          'RELEASE_ADMISSION': json.dumps([admission]),
                          'QUALIFICATION_RUN': json.dumps(meta), 'JOBS': json.dumps([{'jobs': jobs}])},
