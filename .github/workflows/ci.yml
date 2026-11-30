@@ -49,6 +49,8 @@ jobs:
         if: always()
         run: docker image rm "authority-ci:${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >/dev/null 2>&1 || true
   publish:
+    outputs:
+      digest: ${{ steps.publish-image.outputs.digest }}
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.repository.private
     permissions:
       contents: read
@@ -108,3 +110,15 @@ jobs:
       - name: Remove job-owned build tag
         if: always()
         run: docker image rm "authority-ci:${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >/dev/null 2>&1 || true
+
+  acr-qualification:
+    name: Qualified OCI ${{ needs.publish.outputs.digest }}
+    needs: publish
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.publish.outputs.digest != ''
+    permissions: {}
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Confirm the qualified manifest identifier
+        env:
+          DIGEST: ${{ needs.publish.outputs.digest }}
+        run: '[[ "$DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]'
