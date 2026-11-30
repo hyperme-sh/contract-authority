@@ -80,3 +80,9 @@ return to an older file that lacks those contracts.
 
 Owner rollout checks and inactive binding prerequisites are defined in
 [the canary contract](docs/canary-contract.md).
+
+## Container image selection
+
+Container builds and CI select images by version or channel tag. CI checks
+Dockerfiles, Compose files, and workflow image declarations for digest selectors.
+A resolved digest may be recorded as provenance.
