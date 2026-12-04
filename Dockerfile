@@ -1,10 +1,10 @@
-FROM python:3.13-alpine AS build
+FROM python:3.15-alpine AS build
 COPY --from=ghcr.io/astral-sh/uv:0.11.26 /uv /usr/local/bin/uv
 WORKDIR /app
 COPY pyproject.toml uv.lock LICENSE ./
 COPY src src
 RUN uv sync --frozen --no-dev --no-editable
-FROM python:3.13-alpine
+FROM python:3.15-alpine
 COPY --from=build /app/.venv /app/.venv
 COPY LICENSE /usr/share/licenses/hypermesh-contract-authority/
 ARG SOURCE_REVISION
