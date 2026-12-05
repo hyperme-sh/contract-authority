@@ -46,7 +46,10 @@ There are no billing, payment, general-purpose policy, model-inspection or
 AI execution endpoints. Those owners remain outside this package.
 
 Package CI runs source, wheel and rebuilt-source contracts against its disposable
-PostgreSQL service with no skips. Full composition belongs to the central nightly
+PostgreSQL service with no skips. That job-scoped service uses trust
+authentication, so no database credential is committed. The container installs
+locked dependency wheels only (`uv sync --no-build`), then builds and installs
+this project's own wheel. Full composition belongs to the central nightly
 batch. Main publishes the qualified container to
 `ghcr.io/hyperme-sh/hypermesh-contract-authority/runtime:test`; TEST follows that
 moving channel independently of peer releases.

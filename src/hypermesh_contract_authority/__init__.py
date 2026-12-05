@@ -146,7 +146,7 @@ def main():
     if not connection_file:
         raise ValueError("CONTRACT_AUTHORITY_DATABASE_URL_FILE is required")
     dsn = Path(connection_file).read_text().strip()
-    uvicorn.run(create_app(dsn=dsn, token=token), host="0.0.0.0", port=8080, access_log=False)
+    uvicorn.run(create_app(dsn=dsn, token=token), host="0.0.0.0", port=8080, access_log=False)  # NOSONAR: container entrypoint; README requires a private service network
 
 
 def migrate():

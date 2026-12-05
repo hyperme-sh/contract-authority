@@ -49,5 +49,5 @@ if __name__ == '__main__':
     parser.add_argument('source', type=Path)
     parser.add_argument('--connection-file', type=Path, required=True, help='Private migration-role URL file; runtime permissions are insufficient')
     args = parser.parse_args()
-    import_contracts(args.source, args.connection_file.read_text().strip())
+    import_contracts(args.source, args.connection_file.read_text().strip())  # NOSONAR: one-time operator CLI; the operator names their own files
     print('Import committed')
