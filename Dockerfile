@@ -3,7 +3,7 @@ COPY --from=ghcr.io/astral-sh/uv:0.11.26 /uv /usr/local/bin/uv
 WORKDIR /app
 COPY pyproject.toml uv.lock LICENSE ./
 COPY src src
-RUN uv sync --frozen --no-dev --no-editable
+RUN uv sync --frozen --no-dev --no-editable --no-build
 FROM python:3.15-alpine
 COPY --from=build /app/.venv /app/.venv
 COPY LICENSE /usr/share/licenses/hypermesh-contract-authority/
