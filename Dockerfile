@@ -3,7 +3,10 @@ COPY --from=ghcr.io/astral-sh/uv:0.11.26 /uv /usr/local/bin/uv
 WORKDIR /app
 COPY pyproject.toml uv.lock LICENSE ./
 COPY src src
-RUN uv sync --frozen --no-dev --no-editable --no-build
+# Locked dependencies install from wheels only; only this project is built.
+RUN uv sync --frozen --no-dev --no-install-project --no-build \
+ && uv build --wheel --out-dir /tmp/dist \
+ && uv pip install --python /app/.venv/bin/python --no-deps --no-build /tmp/dist/*.whl
 FROM python:3.15-alpine
 COPY --from=build /app/.venv /app/.venv
 COPY LICENSE /usr/share/licenses/hypermesh-contract-authority/
