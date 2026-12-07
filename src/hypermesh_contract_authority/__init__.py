@@ -6,9 +6,11 @@ payment, or impersonate an AIuditor market writer.
 """
 from __future__ import annotations
 
+import argparse
 from datetime import UTC, datetime, timedelta
 import hashlib
 import hmac
+from ipaddress import ip_address
 import json
 import os
 from pathlib import Path
@@ -138,6 +140,11 @@ def create_app(*, dsn: str, token: str) -> FastAPI:
 
 def main():
     import uvicorn
+
+    parser = argparse.ArgumentParser(description="Run the private self-use contract authority")
+    parser.add_argument("--bind-host", default="127.0.0.1", type=ip_address, help="IP address to listen on")
+    args = parser.parse_args()
+
     token_file = os.environ.get("CONTRACT_AUTHORITY_TOKEN_FILE")
     if not token_file:
         raise ValueError("CONTRACT_AUTHORITY_TOKEN_FILE is required")
@@ -146,7 +153,7 @@ def main():
     if not connection_file:
         raise ValueError("CONTRACT_AUTHORITY_DATABASE_URL_FILE is required")
     dsn = Path(connection_file).read_text().strip()
-    uvicorn.run(create_app(dsn=dsn, token=token), host="0.0.0.0", port=8080, access_log=False)  # NOSONAR: container entrypoint; README requires a private service network
+    uvicorn.run(create_app(dsn=dsn, token=token), host=str(args.bind_host), port=8080, access_log=False)
 
 
 def migrate():

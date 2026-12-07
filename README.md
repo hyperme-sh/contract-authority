@@ -35,9 +35,12 @@ Use the authority owner role and its database only. Connections always enforce
 or the libpq CA setting. The explicit `CONTRACT_AUTHORITY_TEST_DATABASE=1` setting
 allows plaintext only to loopback or the declared TEST PostgreSQL container host;
 it is for isolated CI/TEST networks and must not be set in production. Generate at least 32 random secret
-characters locally and share the token only with the trusted plane. The service
-listens on port 8080; keep it on a private service network or protect transport
-with TLS. `/health` reports storage availability and requires no token.
+characters locally and share the token only with the trusted plane. The standalone
+command listens on `127.0.0.1:8080` by default. Pass `--bind-host <IP>` to
+select a private interface explicitly. The container image passes
+`--bind-host 0.0.0.0` for private-network peers. Keep container port 8080
+unpublished to public interfaces. Terminate TLS at the trusted ingress if clients
+cross the private network. `/health` reports storage availability and requires no token.
 
 A `signed` record means the authenticated plane attested a self-use request and
 the authority committed its terms. It is not an asymmetric signature, payment

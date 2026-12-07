@@ -14,3 +14,5 @@ ARG SOURCE_REVISION
 ENV CONTRACT_AUTHORITY_SOURCE_REVISION=$SOURCE_REVISION
 USER 10001:10001
 ENTRYPOINT ["/app/.venv/bin/hypermesh-contract-authority"]
+# Allow peers on the private container network to reach the service.
+CMD ["--bind-host", "0.0.0.0"]
