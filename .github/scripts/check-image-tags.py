@@ -20,7 +20,7 @@ YAML_ANCHOR = re.compile(r"(?<!\S)&([A-Za-z0-9_-]+)[ \t]+([^,}#]+)")
 YAML_MAP_ENTRY = re.compile(r"""^(?:[\w.-]+|"[^"]+"|'[^']+'):[ \t]""")
 YAML_ALIAS = re.compile(r"\*([A-Za-z0-9_-]+)")
 QUOTED_SCALAR = re.compile(r"""(?:'(?:[^']|'')*'|"(?:[^"\\]|\\.)*")""")
-YAML_BLOCK = re.compile(r"^[ \t]*(?:-[ \t]+)?[^:]+:[ \t]*[|>][0-9+-]*[ \t]*(?:#.*)?$")
+YAML_BLOCK = re.compile(r"^[^:]+:[ \t]*[|>][0-9+-]*[ \t]*(?:#.*)?$")
 FLOW_KEY = re.compile(r"[{,][ \t]*" + YAML_KEY, re.IGNORECASE)
 
 
