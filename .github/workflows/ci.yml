@@ -83,17 +83,17 @@ jobs:
           set -euo pipefail
           current=$(GH_TOKEN="$GHCR_TOKEN" gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)
           if [[ "$current" != "$GITHUB_SHA" ]]; then
-            echo "A newer main revision owns the TEST channel; skipping stale publication."
+            echo "A newer main revision owns the latest channel; skipping stale publication."
             exit 0
           fi
           # The attestation action reads the default Docker credentials on this fresh runner.
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker tag "authority-ci:${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$AUTHORITY_IMAGE:test"
-          pushed=$(docker push "$AUTHORITY_IMAGE:test")
+          docker tag "authority-ci:${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$AUTHORITY_IMAGE:latest"
+          pushed=$(docker push "$AUTHORITY_IMAGE:latest")
           printf '%s\n' "$pushed"
-          digest=$(awk '$1 == "test:" && $2 == "digest:" { print $3 }' <<< "$pushed")
+          digest=$(awk '$1 == "latest:" && $2 == "digest:" { print $3 }' <<< "$pushed")
           if [[ ! "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]; then
-            echo "::error::Docker did not report a single valid digest for the TEST push"
+            echo "::error::Docker did not report a single valid digest for the latest push"
             exit 1
           fi
           printf 'digest=%s\n' "$digest" >> "$GITHUB_OUTPUT"
