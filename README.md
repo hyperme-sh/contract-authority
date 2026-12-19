@@ -54,14 +54,14 @@ authentication, so no database credential is committed. The container installs
 locked dependency wheels only (`uv sync --no-build`), then builds and installs
 this project's own wheel. Full composition belongs to the central nightly
 batch. Main publishes the qualified container to
-`ghcr.io/hyperme-sh/hypermesh-contract-authority/runtime:test`; TEST follows that
-moving channel independently of peer releases.
+`ghcr.io/hyperme-sh/hypermesh-contract-authority/runtime:latest`; TEST resolves
+that tag to the matching `vX.Y.Z` per the shared delivery rules.
 
 The main publishing workflow attests the image it pushes. Verify the image the
-channel currently selects before giving it a database migration credential:
+registry currently selects before giving it a database migration credential:
 
 ```sh
-gh attestation verify oci://ghcr.io/hyperme-sh/hypermesh-contract-authority/runtime:test \
+gh attestation verify oci://ghcr.io/hyperme-sh/hypermesh-contract-authority/runtime:latest \
   --repo hyperme-sh/contract-authority \
   --signer-workflow hyperme-sh/contract-authority/.github/workflows/ci.yml
 ```
@@ -104,11 +104,11 @@ gh attestation verify runtime-release-manifest.json --repo hyperme-sh/contract-a
 ```
 
 Confirm that the manifest's `test_run_id` names a successful `ci.yml`
-run for `source_sha`. For an authorized promotion, use
-`docker buildx imagetools inspect IMAGE:prod --format '{{printf "%s" .Manifest.Digest}}'`
-or the selected minor tag and repeat for `latest` in both registries. Each
-result must equal the signed manifest's `digest` for the promoted version.
-Deploy and pull using the selected tag.
+run for `source_sha`. For an authorized promotion, inspect the selected `vX.Y.Z` tag and repeat for
+`latest` in both registries, for example
+`docker buildx imagetools inspect IMAGE:vX.Y.Z --format '{{printf "%s" .Manifest.Digest}}'`.
+Each result must equal the signed manifest's `digest` for the promoted version.
+Deploy and pull using the selected version tag.
 
 ## Container image selection
 

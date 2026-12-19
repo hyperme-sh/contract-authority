@@ -9,6 +9,22 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = (ROOT / '.github/workflows/publish-azure-runtime.yml').read_text()
 PUBLISH = (ROOT / '.github/workflows/publish-azure-runtime-image.yml').read_text()
+CI_WORKFLOW = (ROOT / '.github/workflows/ci.yml').read_text()
+
+
+class CiPublicationContract(unittest.TestCase):
+    def test_main_publishes_latest_not_channel_aliases(self):
+        publish = CI_WORKFLOW.split('      - name: Publish moving TEST channel\n', 1)[1]
+        publish = publish.split('      - name: Attest the pushed TEST image\n', 1)[0]
+        self.assertIn('$AUTHORITY_IMAGE:latest', publish)
+        self.assertNotIn(':test', publish)
+        self.assertNotIn(':prod', publish)
+        self.assertIn('$1 == "latest:" && $2 == "digest:"', publish)
+        self.assertNotIn('git tag', publish)
+        self.assertNotIn('gh release', publish)
+
+    def test_qualification_job_name_is_unchanged(self):
+        self.assertIn('name: Qualified OCI ${{ needs.publish.outputs.digest }}', CI_WORKFLOW)
 
 
 class AzureRuntimeContract(unittest.TestCase):
