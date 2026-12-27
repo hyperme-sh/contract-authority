@@ -39,8 +39,9 @@ jobs:
             docker login "$server" -u 00000000-0000-0000-0000-000000000000 --password-stdin
           image="authority-ci:$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           LOCAL_IMAGE="$image" python3 scripts/publish_runtime.py
-      - name: Remove isolated login files
+      - name: Remove the job image and isolated login files
         if: always()
         run: |
+          docker image rm "authority-ci:$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >/dev/null 2>&1 || true
           if [[ "${DOCKER_CONFIG:-}" == "$RUNNER_TEMP"/docker.* ]]; then rm -rf -- "$DOCKER_CONFIG"; fi
           if [[ "${AZURE_CONFIG_DIR:-}" == "$RUNNER_TEMP"/azure.* ]]; then rm -rf -- "$AZURE_CONFIG_DIR"; fi
