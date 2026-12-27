@@ -57,15 +57,6 @@ batch. Main publishes the qualified container to
 `ghcr.io/hyperme-sh/hypermesh-contract-authority/runtime:latest`; TEST resolves
 that tag to the matching `vX.Y.Z` per the shared delivery rules.
 
-The main publishing workflow attests the image it pushes. Verify the image the
-registry currently selects before giving it a database migration credential:
-
-```sh
-gh attestation verify oci://ghcr.io/hyperme-sh/hypermesh-contract-authority/runtime:latest \
-  --repo hyperme-sh/contract-authority \
-  --signer-workflow hyperme-sh/contract-authority/.github/workflows/ci.yml
-```
-
 For TEST cutover, stop new fulfillment on the old owner and wait until all
 one-hour original contracts have expired before starting on an empty PostgreSQL
 database. Preserve the old store for rollback investigation. If any unexpired
@@ -87,28 +78,14 @@ return to an older file that lacks those contracts.
 Owner rollout checks and inactive binding prerequisites are defined in
 [the canary contract](docs/canary-contract.md).
 
-## Verify an Azure runtime release
+## Automatic image publication
 
-The main-only **Publish the qualified runtime version to Azure** workflow
-publishes the qualified image under the authorized `vX.Y.Z` in the release
-registry. Supply the successful main `ci.yml` run that qualified the version.
-The publisher records the attested manifest in its successful run summary.
-
-Decode the base64 value labeled `ACR manifest base64` in that summary:
-
-```sh
-printf '%s' "$MANIFEST_BASE64" | base64 -d > runtime-release-manifest.json
-gh attestation verify runtime-release-manifest.json --repo hyperme-sh/contract-authority \
-  --signer-workflow hyperme-sh/contract-authority/.github/workflows/publish-azure-runtime.yml \
-  --source-ref refs/heads/main
-```
-
-Confirm that the manifest's `test_run_id` names a successful `ci.yml`
-run for `source_sha`. For an authorized promotion, inspect the selected `vX.Y.Z` tag and repeat for
-`latest` in both registries, for example
-`docker buildx imagetools inspect IMAGE:vX.Y.Z --format '{{printf "%s" .Manifest.Digest}}'`.
-Each result must equal the signed manifest's `digest` for the promoted version.
-Deploy and pull using the selected version tag.
+Each push to `main` builds the runtime and allocates the next Git patch tag
+on the major.minor line declared in `pyproject.toml`. CI publishes that version
+to `ghcr.io/hyperme-sh/hypermesh-contract-authority/runtime` and `acrfybereus2cg47.azurecr.io/contract-authority`. Only the current main revision advances `latest`.
+Retries reuse the Git tag and copy a missing version from the other registry.
+Registry write failures fail the run. Publication never depends on matching
+image digests. Infra polls for TEST updates and manages production separately.
 
 ## Container image selection
 
