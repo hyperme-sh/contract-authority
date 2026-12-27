@@ -6,7 +6,7 @@ jobs:
   publish:
     if: github.repository == 'hyperme-sh/contract-authority' && github.event_name == 'push' && github.ref == 'refs/heads/main'
     environment: acr-runtime-release
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event.repository.private && fromJSON('["self-hosted", "linux", "x64", "debrunner"]') || 'ubuntu-24.04' }}
     timeout-minutes: 35
     permissions:
       contents: write
